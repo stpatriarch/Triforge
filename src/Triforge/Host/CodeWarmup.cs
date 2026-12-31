@@ -24,7 +24,7 @@ internal static class CodeWarmup
 
     public static void Start(IEnumerable<Assembly> mods)
     {
-        if (OperatingSystem.IsAndroid())   // (its code is made ready when the app is built)
+        if ((OperatingSystem.IsAndroid() || OperatingSystem.IsIOS()))   // (its code is made ready when the app is built)
             return;
         var own = AppDomain.CurrentDomain.GetAssemblies()
             .Where(a => a.GetName().Name is { } n && (n.StartsWith("Triforge", StringComparison.Ordinal) || n.StartsWith("MonoGame", StringComparison.Ordinal)))

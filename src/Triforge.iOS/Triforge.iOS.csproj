@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- First iOS version: the game only (no launcher). .NET 10 (Mono + interpreter, so that C# mods can be loaded). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-ios</TargetFramework>
+    <RuntimeIdentifier>ios-arm64</RuntimeIdentifier>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Triforge</AssemblyName>
+    <RootNamespace>Triforge.iOS</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <ApplicationId>io.github.lejiww.triforge</ApplicationId>
+    <ApplicationTitle>Triforge</ApplicationTitle>
+    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <UseInterpreter>true</UseInterpreter>
+    <MtouchLink>None</MtouchLink>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ContentDir Condition="'$(ContentDir)' == ''">$(MSBuildThisFileDirectory)..\..\ios-content</ContentDir>
+    <NoWarn>$(NoWarn);CA1416;CA1422</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="..\Triforge\**\*.cs" Exclude="..\Triforge\bin\**;..\Triforge\obj\**;..\Triforge\Content\**;..\Triforge\Program.cs" LinkBase="Game" />
+    <Compile Include="..\Triforge.Android\EsContent.cs" Link="EsContent.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Triforge.Api\Triforge.Api.csproj" />
+    <ProjectReference Include="..\Triforge.RomData\Triforge.RomData.csproj" />
+    <PackageReference Include="MonoGame.Framework.iOS" Version="3.8.*" />
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.*" ExcludeAssets="all" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <BundleResource Include="$(ContentDir)\**\*.xnb" Link="Content\%(RecursiveDir)%(Filename)%(Extension)" />
+    <BundleResource Include="..\Triforge\Content\Shaders\Hqx\**\*" Link="files\Content\Shaders\Hqx\%(RecursiveDir)%(Filename)%(Extension)" />
+    <BundleResource Include="..\Triforge\Content\Map\**\*" Link="files\Content\Map\%(RecursiveDir)%(Filename)%(Extension)" />
+    <BundleResource Include="..\Triforge\Content\Sounds\**\*" Link="files\Content\Sounds\%(RecursiveDir)%(Filename)%(Extension)" />
+    <BundleResource Include="..\Triforge\Branding\**\*" Link="files\Branding\%(RecursiveDir)%(Filename)%(Extension)" />
+    <BundleResource Include="..\..\LICENSE" Link="files\LICENSE.txt" />
+    <BundleResource Include="..\..\THIRD-PARTY-NOTICES.txt" Link="files\THIRD-PARTY-NOTICES.txt" />
+  </ItemGroup>
+</Project>

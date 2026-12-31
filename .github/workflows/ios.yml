@@ -1,0 +1,36 @@
+name: iOS
+on: [workflow_dispatch]
+jobs:
+  content:            # shaders and fonts: built on Windows (on a Mac MonoGame needs Wine for them)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - shell: bash
+        run: |
+          dotnet tool restore
+          cd src/Triforge/Content
+          sed -i 's#^/platform:.*#/platform:iOS#; s#^/outputDir:.*#/outputDir:../../../ios-content#' Content.mgcb
+          dotnet mgcb /@:Content.mgcb
+      - uses: actions/upload-artifact@v4
+        with: { name: content, path: ios-content }
+  ipa:
+    needs: content
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: content, path: ios-content }
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: "^26.0" }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - run: dotnet workload install ios
+      - run: dotnet build src/Triforge.iOS -c Release -p:EnableCodeSigning=false
+      - run: |
+          mkdir Payload
+          cp -R src/Triforge.iOS/bin/Release/net10.0-ios/ios-arm64/Triforge.app Payload/
+          zip -qr Triforge-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: Triforge-ipa, path: Triforge-unsigned.ipa }

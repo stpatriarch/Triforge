@@ -19,7 +19,7 @@ public static class Clipboard
         {
             if (PhoneSet != null)
                 PhoneSet(value ?? "");
-            else if (!OperatingSystem.IsAndroid())
+            else if (!(OperatingSystem.IsAndroid() || OperatingSystem.IsIOS()))
                 try { SDL_SetClipboardText(value ?? ""); }
                 catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException) { }
         }
@@ -27,7 +27,7 @@ public static class Clipboard
         {
             if (Phone != null)
                 return Phone() ?? "";
-            if (OperatingSystem.IsAndroid())
+            if ((OperatingSystem.IsAndroid() || OperatingSystem.IsIOS()))
                 return "";
             IntPtr text = IntPtr.Zero;
             try
