@@ -13,6 +13,8 @@
     <ApplicationTitle>Triforge</ApplicationTitle>
     <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
+    <LangVersion>13</LangVersion>
+    <DefineConstants>$(DefineConstants);ANDROID</DefineConstants>
     <UseInterpreter>true</UseInterpreter>
     <MtouchLink>None</MtouchLink>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>

@@ -18,6 +18,8 @@ public sealed class AppDelegate : UIApplicationDelegate
     private UIWindow _window;
     private UILabel _label;
 
+    private static AppDelegate s_app;
+
     private static void Main(string[] args)
     {
         s_folder = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/";
@@ -28,6 +30,25 @@ public sealed class AppDelegate : UIApplicationDelegate
 
     public override bool FinishedLaunching(UIApplication app, NSDictionary options)
     {
+        s_app = this;
+        return true;
+    }
+
+    private UIWindowScene _scene;
+
+    public static void Start(UIWindowScene scene) => s_app.Show(scene);
+
+    public static void Pause()
+    {
+        try { s_app?._engine?.SaveNow(); }
+        catch (Exception ex) { Console.WriteLine(ex); }
+    }
+
+    private void Show(UIWindowScene scene)
+    {
+        if (_window != null)
+            return;
+        _scene = scene;
         var page = new UIViewController();
         _label = new UILabel(UIScreen.MainScreen.Bounds)
         {
@@ -37,7 +58,7 @@ public sealed class AppDelegate : UIApplicationDelegate
             Text = "Loading...",
         };
         page.View.AddSubview(_label);
-        _window = new UIWindow(UIScreen.MainScreen.Bounds) { RootViewController = page };
+        _window = new UIWindow(scene) { RootViewController = page };
         _window.MakeKeyAndVisible();
 
         Task.Run(() =>
@@ -52,7 +73,6 @@ public sealed class AppDelegate : UIApplicationDelegate
             }
             catch (Exception ex) { Fail(ex); }
         });
-        return true;
     }
 
     private static string[] Prepare()
@@ -104,6 +124,13 @@ public sealed class AppDelegate : UIApplicationDelegate
             _engine.Content = new Triforge.Droid.EsContent(_engine.Services, _engine.Content.RootDirectory);
             _window.Hidden = true;
             _engine.Run();
+            // MonoGame makes its window without a scene: under the scene lifecycle it would stay black
+            var window = _engine.Services.GetService(typeof(UIWindow)) as UIWindow
+                ?? (_engine.Services.GetService(typeof(UIViewController)) as UIViewController)?.View.Window;
+            if (window == null)
+                throw new InvalidOperationException("The game's window was not found.");
+            window.WindowScene = _scene;
+            window.MakeKeyAndVisible();
         }
         catch (Exception ex) { Fail(ex); }
     }
@@ -120,10 +147,18 @@ public sealed class AppDelegate : UIApplicationDelegate
         catch (IOException) { }
         Say(ex.Message + "\n\n(details: crash.log)");
     }
+}
 
-    public override void OnResignActivation(UIApplication app)
+[Register("SceneDelegate")]
+public sealed class SceneDelegate : UIResponder, IUIWindowSceneDelegate
+{
+    [Export("scene:willConnectToSession:options:")]
+    public void WillConnect(UIScene scene, UISceneSession session, UISceneConnectionOptions options)
     {
-        try { _engine?.SaveNow(); }
-        catch (Exception ex) { Console.WriteLine(ex); }
+        if (scene is UIWindowScene window)
+            AppDelegate.Start(window);
     }
+
+    [Export("sceneWillResignActive:")]
+    public void WillResignActive(UIScene scene) => AppDelegate.Pause();
 }
